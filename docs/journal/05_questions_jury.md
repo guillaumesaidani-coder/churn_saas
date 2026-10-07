@@ -36,6 +36,59 @@ source: JOURNAL_MLOPS.md (découpé le 2026-09-29)
 - **« Que se passe-t-il si un futur modèle contient une fuite ? »** Le notebook s'arrête (§15.3),
   `/ready` répond 503 et le test de fumée de la CI échoue : le modèle ne peut pas être servi.
 
+## Mise à jour Lot 5 (2026-10-04)
+
+Les points ci-dessus datent d'avant le filet de sécurité, la révision de D15 et le travail sur le
+ROI. Le seuil D9 cité plus haut (0,283) est celui de la v2.1 ; il vaut **0,2832** depuis le rejeu
+officiel de Lot 5, rappel 82,5 %, précision 63,1 % sur le test.
+
+- **« Pourquoi un filet de sécurité en plus du seuil D9 ? »** Le seuil D9 ne regarde que le score de
+  churn, pas la valeur : un compte très précieux mais juste sous le seuil n'entrait jamais dans la
+  liste. Exemple réel du cycle de test : CLI-003986, score 0,253 (sous 0,2832), perte attendue
+  81,9 k€ contre 5,3 k€ pour le 150ᵉ compte Haute — parti avec une perte réelle de 403 k€. Le filet
+  fait passer en Moyenne (email) tout compte sous le seuil dont la perte attendue dépasse celle du
+  dernier compte Haute. Effet mesuré sur le cycle de test : couverture de la perte réelle 86 % → 95 %,
+  comptes en Moyenne 215 → 350 ([D14](../cadrage/decisions/D14.md)).
+- **« Le modèle de churn apporte-t-il vraiment quelque chose, ou est-ce la CLV qui fait le travail ? »**
+  La variance du log(CLV estimée) vaut 24 fois celle du log(score de churn) : 84 % de la liste Haute
+  serait obtenue en triant les comptes signalés par CLV seule. Le modèle de churn décide surtout
+  **qui entre** dans la liste (le filtre D9) ; c'est la CLV qui décide **l'ordre**. Les deux rôles
+  sont distincts et à nommer comme tels, pas à confondre.
+- **« Le seuil D9 (rappel ≥ 80 %) a-t-il un coût ? »** Oui, mesuré : sans ce filtre, en triant tous
+  les comptes par perte attendue, la liste capte 55 % de la perte réelle contre 47 % avec le filtre
+  ([D9](../cadrage/decisions/D09.md)). Le filtre coûte de la valeur pour gagner en simplicité et en
+  rappel garanti sur la classe churn ; c'est un arbitrage soumis à la direction CS, pas encore
+  tranché. Présenté comme tel, pas comme une évidence.
+- **« Votre critère de recette D15 est-il respecté ? »** Non, pas le critère d'origine : corrélation
+  de Spearman de 0,29 entre perte attendue et perte réelle (seuil demandé : 0,7), et 14 comptes
+  partis à forte perte non signalés. La cause : 72 % des pertes réelles valent 0 (comptes restés),
+  tous ex æquo, ce qui écrase mécaniquement une corrélation globale même quand la liste est bonne.
+  Le critère a été revu (b' : part de la perte réelle captée par Haute ≥ 75 % ; c' : part des
+  comptes partis à forte perte couverts par Haute ou Moyenne ≥ 85 %) ; (c') n'est atteint qu'avec le
+  filet de sécurité ([D15](../cadrage/decisions/D15.md)). À dire sans détour si la question vient :
+  le critère d'origine était mal construit, pas seulement décevant.
+- **« Ce critère revu est-il lui-même atteint ? »** Sur le cycle de test (150 appels pour 15 % du
+  portefeuille), oui : 82 % et 91 % avec le filet. **À l'échelle de la production** (150 appels pour
+  3 % de 5 000 comptes), non : 47 à 59 % selon la mesure, contre un maximum théorique de 74 à 76 %
+  même pour l'oracle (la meilleure liste possible, avenir connu). Le seuil de 75 % a été conçu sur
+  un cycle cinq fois plus favorable que la réalité ; il doit être reformulé en part de l'oracle
+  avant le premier cycle réel, avec un seuil fixé par la direction CS — pas encore fait.
+- **« Quel est le retour sur investissement du dispositif ? »** Un ratio de retour dépend d'un taux
+  de succès des relances inconnu (H05 : 10, 20 ou 30 %), donc il est présenté comme tel, pas comme
+  un chiffre acquis. On met en avant le **seuil de rentabilité** à la place : un cycle de production
+  (150 appels, 1 753 emails, construction amortie, exploitation — H07) coûte 18 515 à 51 045 € ; il
+  est remboursé dès que 0,05 à 0,15 % de la valeur couverte par les appels est préservée. Un seul
+  compte médian parmi les partis appelés y suffit largement. Les ratios de 67 à 562 fois la mise
+  (selon H05) sont élevés parce que les CLV du jeu le sont : c'est le seuil de rentabilité qu'il
+  faut retenir, pas le ratio.
+- **« Pourquoi autant d'hypothèses (H01 à H07) plutôt que des valeurs mesurées ? »** Parce qu'il n'y
+  a pas de commanditaire réel pour les trancher (coût d'une relance, taux de succès, durée de
+  l'échéance confirmée par le formateur pour H06). Chaque hypothèse est étiquetée comme telle,
+  testée en sensibilité quand elle pèse sur un chiffre, et remplacée par une mesure dès qu'elle
+  existe (H05 par le groupe témoin D12). Voir
+  [`docs/cadrage/hypotheses.md`](../cadrage/hypotheses.md) pour le détail et la robustesse de
+  chacune.
+
 ---
 
 Précédent : [04_livrable_final](04_livrable_final.md) · Suivant : [06_lecons_apprises](06_lecons_apprises.md)
