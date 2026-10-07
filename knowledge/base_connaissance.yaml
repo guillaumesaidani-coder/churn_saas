@@ -14,8 +14,9 @@
 #
 # Sources :
 #   enonce  : Examen_cas d'usage candidat/Enonce cas usage_churn_saas.pdf, §2.1 (dictionnaire)
-#   eda     : notebook de certification, §6 (distributions par statut, AUC univariée)
-#   metier  : raisonnement métier du cadrage (§2), à confirmer par l'équipe Customer Success
+#   eda     : notebooks/notebook_certifiant_churn_saas.ipynb, §6.2 (AUC univariée, distributions
+#             par statut, tests des leurres)
+#   metier  : raisonnement métier du cadrage (même notebook, §2), à confirmer par l'équipe Customer Success
 #   feature : variable construite (src/gold.py::add_ratio_features)
 
 version: 1
