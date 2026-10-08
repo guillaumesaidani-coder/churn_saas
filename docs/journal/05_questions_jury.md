@@ -36,11 +36,12 @@ source: JOURNAL_MLOPS.md (découpé le 2026-09-29)
 - **« Que se passe-t-il si un futur modèle contient une fuite ? »** Le notebook s'arrête (§15.3),
   `/ready` répond 503 et le test de fumée de la CI échoue : le modèle ne peut pas être servi.
 
-## Mise à jour Lot 5 (2026-10-04)
+## Mise à jour du lot 5 (2026-10-04)
 
-Les points ci-dessus datent d'avant le filet de sécurité, la révision de D15 et le travail sur le
-ROI. Le seuil D9 cité plus haut (0,283) est celui de la v2.1 ; il vaut **0,2832** depuis le rejeu
-officiel de Lot 5, rappel 82,5 %, précision 63,1 % sur le test.
+Les points ci-dessus datent de la v2.1, d'avant le filet de sécurité, la révision de D15 et le
+travail sur le retour sur investissement. Le seuil D9 cité plus haut n'a pas changé : 0,283 est
+**0,2832** arrondi, et les modèles v2.1 n'ont pas été réentraînés au lot 5 ; sur le test, rappel
+82,5 %, précision 63,1 %.
 
 - **« Pourquoi un filet de sécurité en plus du seuil D9 ? »** Le seuil D9 ne regarde que le score de
   churn, pas la valeur : un compte très précieux mais juste sous le seuil n'entrait jamais dans la
@@ -51,13 +52,15 @@ officiel de Lot 5, rappel 82,5 %, précision 63,1 % sur le test.
   comptes en Moyenne 215 → 350 ([D14](../cadrage/decisions/D14.md)).
 - **« Le modèle de churn apporte-t-il vraiment quelque chose, ou est-ce la CLV qui fait le travail ? »**
   La variance du log(CLV estimée) vaut 24 fois celle du log(score de churn) : 84 % de la liste Haute
-  serait obtenue en triant les comptes signalés par CLV seule. Le modèle de churn décide surtout
+  serait obtenue en triant les comptes signalés par CLV seule (validation croisée, 3 % des comptes
+  appelés). Le modèle de churn décide surtout
   **qui entre** dans la liste (le filtre D9) ; c'est la CLV qui décide **l'ordre**. Les deux rôles
   sont distincts et à nommer comme tels, pas à confondre.
 - **« Le seuil D9 (rappel ≥ 80 %) a-t-il un coût ? »** Oui, mesuré : sans ce filtre, en triant tous
   les comptes par perte attendue, la liste capte 55 % de la perte réelle contre 47 % avec le filtre
-  ([D9](../cadrage/decisions/D09.md)). Le filtre coûte de la valeur pour gagner en simplicité et en
-  rappel garanti sur la classe churn ; c'est un arbitrage soumis à la direction CS, pas encore
+  ([D9](../cadrage/decisions/D09.md)). Le filtre coûte environ 8 points de perte captée et rapporte
+  6 points de précision des appels (69 % des appelés partent, contre 63 % sans filtre), avec un
+  rappel visé de 80 % sur la classe churn ; c'est un arbitrage soumis à la direction CS, pas encore
   tranché. Présenté comme tel, pas comme une évidence.
 - **« Votre critère de recette D15 est-il respecté ? »** Non, pas le critère d'origine : corrélation
   de Spearman de 0,29 entre perte attendue et perte réelle (seuil demandé : 0,7), et 14 comptes
@@ -78,7 +81,8 @@ officiel de Lot 5, rappel 82,5 %, précision 63,1 % sur le test.
   un chiffre acquis. On met en avant le **seuil de rentabilité** à la place : un cycle de production
   (150 appels, 1 753 emails, construction amortie, exploitation — H07) coûte 18 515 à 51 045 € ; il
   est remboursé dès que 0,05 à 0,15 % de la valeur couverte par les appels est préservée. Un seul
-  compte médian parmi les partis appelés y suffit largement. Les ratios de 67 à 562 fois la mise
+  compte parti appelé, de valeur médiane (26 k€ sur le cycle de test), paie à lui seul les 150
+  appels (7 500 à 22 500 €). Les ratios de 67 à 562 fois la mise
   (selon H05) sont élevés parce que les CLV du jeu le sont : c'est le seuil de rentabilité qu'il
   faut retenir, pas le ratio.
 - **« Pourquoi autant d'hypothèses (H01 à H07) plutôt que des valeurs mesurées ? »** Parce qu'il n'y
