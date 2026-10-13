@@ -1,8 +1,8 @@
 ---
 type: référence
 statut: à jour
-mise_a_jour: 2026-09-29
-sources: knowledge/base_connaissance.yaml, src/explain.py, tests/test_explain.py
+mise_a_jour: 2026-10-13
+sources: knowledge/base_connaissance.yaml, src/explain.py, tests/test_explain.py, scripts/mesurer_eda_entrainement.py
 ---
 
 [← Documentation](../index.md)
@@ -60,6 +60,47 @@ exclusions:
 > Recopier les coefficients rendrait le contrôle circulaire : il validerait toujours ce que le
 > modèle a appris. La base a été rédigée **avant** le calcul des coefficients. Les sens d'origine
 > « métier » restent des hypothèses à faire valider par l'équipe Customer Success.
+
+## Limites
+
+> [!WARNING]
+> **Trois limites connues, mesurées le 2026-10-07 et documentées en v2.4.**
+>
+> 1. **L'EDA du §6.2 porte sur les 5 000 comptes, test compris** : la séparation entraînement /
+>    test n'arrive qu'au §7. Les 6 sens attendus sourcés `eda` (`anciennete_mois`,
+>    `taux_adoption_pct`, `nb_integrations`, `derniere_connexion_jours`, `tickets_support_90j`,
+>    `csat`) et la liste des leurres en viennent.
+> 2. **Ces 6 sens n'ont pas de source indépendante des données** : sourcés `[enonce, eda]`, ils
+>    sont contrôlés à partir des mêmes données que celles du modèle. Leur justification porte
+>    pourtant déjà un argument métier.
+> 3. **La référence au notebook n'est pas datée** : la base cite le §6.2, sans version.
+>
+> **Mesure.** Le même code, rejoué sur les 4 000 comptes d'entraînement seuls (découpage du Gold
+> v2), donne :
+>
+> | Ce qui est mesuré | 5 000 comptes | Entraînement seul |
+> |---|---|---|
+> | Sens des 6 variables sourcées `eda` | conformes à la base | **6 sur 6 identiques** |
+> | Écart d'AUC univariée sur ces 6 variables | — | au plus 0,005 (0,006 sur toutes les variables) |
+> | AUC maximale hors fuite (`nb_integrations`) | 0,759 | 0,760 |
+> | V de Cramér de `jour_souscription` (seuil 0,05) | 0,045, signalé (p = 0,12) | **0,053, plus signalé** (p = 0,09) |
+> | V de Cramér de `secteur` (gardé) | 0,052 (p = 0,06) | 0,062 (p = 0,03) |
+>
+> La limite 1 est réelle mais sans effet sur les sens attendus ; elle ne joue qu'à la marge, sur
+> un leurre : sur l'entraînement seul, l'exclusion de `jour_souscription` ne reposerait que sur le
+> métier (aucun lien plausible entre le jour de souscription et la résiliation, et aucun effet
+> significatif). Le seuil V < 0,05 est fragile dans les deux sens : `secteur`, gardé, en est
+> proche. Aucune variable du modèle ne change : la liste des leurres est figée dans
+> `src/features.py`.
+>
+> **Suite.** v2.4 (prochain rejeu) : source `metier` ajoutée aux 6 sens, référence datée au
+> notebook (tag `v2.3`), une phrase au §6.2 sur le périmètre de l'EDA. v3 : EDA sur
+> l'entraînement seul et test des leurres qui tienne compte de la taille d'échantillon (p-value du
+> khi-deux ou V corrigé du biais). Les sens d'origine métier restent à faire valider par l'équipe
+> Customer Success.
+>
+> Mesure rejouable : `python scripts/mesurer_eda_entrainement.py` (hors pipeline DVC, ne modifie
+> rien).
 
 ## Catégories d'exclusion et gravité
 

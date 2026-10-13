@@ -93,6 +93,28 @@ travail sur le retour sur investissement. Le seuil D9 cité plus haut n'a pas ch
   [`docs/cadrage/hypotheses.md`](../cadrage/hypotheses.md) pour le détail et la robustesse de
   chacune.
 
+## Mise à jour de la v2.4 (2026-10-13)
+
+Trois questions sur la base de connaissance, après la mesure du 2026-10-07
+([limites de la base](../explicabilite/base_de_connaissance.md#limites)).
+
+- **« Votre EDA porte sur les 5 000 comptes, test compris : vos sens attendus ne sont-ils pas
+  contaminés par le test ? »** La limite est réelle : la séparation n'arrive qu'au §7. Elle a été
+  mesurée : le même code, rejoué sur les 4 000 comptes d'entraînement seuls, redonne les 6 sens
+  attendus sourcés `eda` (écart d'AUC au plus 0,005). Le modèle, lui, n'est entraîné que sur
+  l'entraînement ; la base sert à contrôler ses explications, pas à l'entraîner. EDA après la
+  séparation prévue en v3.
+- **« Votre test des leurres signale-t-il encore `jour_souscription` sur l'entraînement seul ? »**
+  Non : V = 0,053, au-dessus du seuil de 0,05 (p = 0,09). Son exclusion repose alors sur le
+  métier : aucun lien plausible entre le jour de souscription et la résiliation, et aucun effet
+  significatif. Le seuil V < 0,05 est fragile dans les deux sens (`secteur`, gardé, vaut 0,052) ;
+  un test qui tienne compte de la taille d'échantillon est prévu en v3.
+- **« Les sens attendus tirés de l'EDA ont-ils une source indépendante des données ? »** Pas
+  encore dans le fichier : ces 6 variables sont sourcées `[enonce, eda]`, alors que leur
+  justification porte déjà un argument métier (désengagement, coût de sortie, satisfaction). La
+  source `metier` leur est ajoutée au prochain rejeu (v2.4) ; les sens métier restent à faire
+  valider par l'équipe Customer Success.
+
 ---
 
 Précédent : [04_livrable_final](04_livrable_final.md) · Suivant : [06_lecons_apprises](06_lecons_apprises.md)
