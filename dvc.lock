@@ -313,16 +313,16 @@ stages:
       size: 878
     - path: knowledge/base_connaissance.yaml
       hash: md5
-      md5: 6c284e3555cf9ac15d90493b990711ba
-      size: 11314
+      md5: 106eadaffbd129d74e7208d76ee876c6
+      size: 11908
     - path: notebooks/notebook_certifiant_churn_saas.ipynb
       hash: md5
-      md5: ed0bf5fa6d02390d729dd79dc5829393
-      size: 389763
+      md5: a83db76a2b9e96ceda8bbe5d3f6a3585
+      size: 393894
     - path: src/api.py
       hash: md5
-      md5: 66d67515d3642e7d18284adb88ac3e89
-      size: 14419
+      md5: 283bdb38df4ac777cf588e28690de9b4
+      size: 14575
     - path: src/bronze.py
       hash: md5
       md5: c9ee95d65a299dbb0ccb9e5cdcdc66a8
@@ -337,8 +337,8 @@ stages:
       size: 8757
     - path: src/explain.py
       hash: md5
-      md5: 207035af2a9f2dee8a9ad85abf416672
-      size: 21593
+      md5: 7a1522892d795fc11f7b2ce748881c4a
+      size: 21956
     - path: src/features.py
       hash: md5
       md5: 7d1335d3dc6215bdeb3533e83f730366
@@ -361,8 +361,8 @@ stages:
       size: 5570
     - path: src/scoring.py
       hash: md5
-      md5: 436623d5635302ac83e91146054afd02
-      size: 5417
+      md5: 67ed10fbd44ec287f7c70214c6465dfe
+      size: 6246
     - path: src/silver.py
       hash: md5
       md5: 2754b0cf2c55f474210fa649c8731ae1
@@ -371,6 +371,10 @@ stages:
       hash: md5
       md5: 0108bc971a8fb22e626e4a1548fcdba0
       size: 4439
+    - path: src/tracking_grilles.py
+      hash: md5
+      md5: d7b5d949122bc655250e90464e48c0b3
+      size: 3073
     - path: src/validation.py
       hash: md5
       md5: deda124b8df62b119ab100f415ca8a1f
@@ -386,11 +390,11 @@ stages:
       size: 200436
     - path: data/gold/gold_fiche_identite_v2.md
       hash: md5
-      md5: c989ab07f745cd0760708e66313c46d2
+      md5: 2b43f74b7b1efe4fdb885cee02ddffc5
       size: 2885
     - path: data/gold/gold_v2_manifest.json
       hash: md5
-      md5: b7897a64ff4642b16723526ae3e95f5a
+      md5: 908ab20f34be6169c69c37cd76114941
       size: 2146
     - path: data/model_v2/explication_reference.json
       hash: md5
@@ -419,11 +423,11 @@ stages:
       size: 1467186
     - path: data/model_v2/model_manifest.json
       hash: md5
-      md5: 44b4b51fedb45976882dfdf00938ffbb
+      md5: 70ad54217645c99e381d34c4e559c9a4
       size: 2332
     - path: data/model_v2/scoring_exemple_cycle.parquet
       hash: md5
-      md5: 5f4439673ebd3cd5aa9c9ab218601d37
+      md5: 56562236fbbe9f4526ba6a3f8dbc602e
       size: 21002
     - path: data/model_v2/scoring_manifest.json
       hash: md5
@@ -431,8 +435,8 @@ stages:
       size: 841
     - path: reports/notebooks/notebook_certifiant_churn_saas.ipynb
       hash: md5
-      md5: a0d83043cc2bf748b95e6dc166f3aada
-      size: 2152308
+      md5: 23a4479b570b40090e7d9084492c43ab
+      size: 2155520
   lots_simules:
     cmd: python scripts/simuler_lots_mensuels.py
     deps:
@@ -506,7 +510,7 @@ stages:
       size: 1467186
     - path: data/model_v2/model_manifest.json
       hash: md5
-      md5: 44b4b51fedb45976882dfdf00938ffbb
+      md5: 70ad54217645c99e381d34c4e559c9a4
       size: 2332
     - path: data/model_v2/scoring_manifest.json
       hash: md5
@@ -522,8 +526,8 @@ stages:
       size: 664306
     - path: scripts/scorer_cycle.py
       hash: md5
-      md5: ad2e31b21b59993bb952e77cf28b0d35
-      size: 7246
+      md5: ed2ac4b020a9c15ca2bbe7f5d198d394
+      size: 7290
     - path: src/drift.py
       hash: md5
       md5: ebb4e5c2cb4a3cdcb42279bb37a89933
@@ -534,8 +538,8 @@ stages:
       size: 8757
     - path: src/explain.py
       hash: md5
-      md5: 207035af2a9f2dee8a9ad85abf416672
-      size: 21593
+      md5: 7a1522892d795fc11f7b2ce748881c4a
+      size: 21956
     - path: src/features.py
       hash: md5
       md5: 7d1335d3dc6215bdeb3533e83f730366
@@ -550,8 +554,8 @@ stages:
       size: 9547
     - path: src/scoring.py
       hash: md5
-      md5: 436623d5635302ac83e91146054afd02
-      size: 5417
+      md5: 67ed10fbd44ec287f7c70214c6465dfe
+      size: 6246
     - path: src/silver.py
       hash: md5
       md5: 2754b0cf2c55f474210fa649c8731ae1
@@ -559,8 +563,8 @@ stages:
     outs:
     - path: data/production/journal_scores.jsonl
       hash: md5
-      md5: 7acdeb24c1fc90e663c97f657633ede6
-      size: 2776
+      md5: d60d3ca1d43d3ed71301fe297a96eb07
+      size: 2774
     - path: data/production/m1_derive/derive.json
       hash: md5
       md5: 4d0c9ada2e5e9606b2e09672ed40a169
@@ -571,8 +575,8 @@ stages:
       size: 162191
     - path: data/production/m1_derive/liste_csm.parquet
       hash: md5
-      md5: 336de75bcdb3a45b24083749c683f1f9
-      size: 80879
+      md5: e12e14316e2d9cc8516e2bab1111fdb0
+      size: 80877
     - path: data/production/m1_stable/derive.json
       hash: md5
       md5: 07e16f26dee0509ef72a4d2fb929180f
@@ -587,6 +591,6 @@ stages:
       size: 80268
     - path: data/production/scores
       hash: md5
-      md5: 02375fe2d9582ea9ea53e4666668173d.dir
-      size: 81594
+      md5: d01b9cf2f8a73e6fc62707d95ee17fd1.dir
+      size: 81584
       nfiles: 2

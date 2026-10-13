@@ -56,4 +56,4 @@ Sans cela, le job `docker` de la CI échoue au `dvc pull`.
 
 ---
 
-Précédent : [2.34_plan_v2.4](actions/2.34_plan_v2.4.md) · Suivant : [04_livrable_final](04_livrable_final.md)
+Précédent : [2.35_rejeu_paquet2_v2.4](actions/2.35_rejeu_paquet2_v2.4.md) · Suivant : [04_livrable_final](04_livrable_final.md)
