@@ -77,6 +77,20 @@ class TestScorerBatch:
 
         assert resultat["client_id"].tolist() == ["A", "B", "C"]
 
+    def test_score_garde_trois_decimales(self):
+        # Le seuil D9 a 4 décimales (0,2832) : une précision de 2 décimales sur le score fausserait
+        # le signalement bien plus que l'arrondi actuel (défaut connu, voir TestDefautsConnus)
+        resultat = scorer_batch(_X(1), pd.Series(["A"]), FakeModelChurn([0.1234]), FakeModelCLV(np.log1p([100])))
+
+        assert resultat.loc[0, "score_churn"] == pytest.approx(0.123, abs=5e-4)
+
+    def test_clv_et_perte_arrondies_a_l_euro(self):
+        resultat = scorer_batch(_X(1), pd.Series(["A"]), FakeModelChurn([0.5]), FakeModelCLV(np.log1p([1234.6])))
+
+        assert resultat.loc[0, "valeur_vie_estimee_eur"] == 1235.0
+        # perte calculée sur la CLV non arrondie : 0,5 x 1 234,6 = 617,3, puis arrondie à l'euro
+        assert resultat.loc[0, "perte_attendue_eur"] == 617.0
+
 
 class TestCalibrerSeuilD9:
     def test_seuil_le_plus_haut_qui_garantit_le_rappel_cible(self):
@@ -96,6 +110,21 @@ class TestCalibrerSeuilD9:
         seuil_rappel_50 = calibrer_seuil_d9(y_true, score, rappel_cible=0.5)
 
         assert seuil_rappel_50 >= seuil_rappel_100
+
+    def test_rappel_cible_par_defaut_est_80_pct(self):
+        # 10 positifs aux scores 0,95 à 0,50 : 80 % de rappel demande les 8 premiers (seuil 0,60),
+        # 70 % les 7 premiers (seuil 0,65)
+        y_true = np.array([1] * 10 + [0] * 10)
+        score = np.concatenate([np.arange(0.95, 0.49, -0.05), np.linspace(0.45, 0.0, 10)])
+
+        assert calibrer_seuil_d9(y_true, score) == pytest.approx(0.60)
+
+    def test_aucun_seuil_ne_garantit_le_rappel_cible(self):
+        # Rappel cible inatteignable : le seuil retombe à 0, tous les comptes sont signalés
+        y_true = np.array([1, 0, 1, 0])
+        score = np.array([0.9, 0.8, 0.7, 0.6])
+
+        assert calibrer_seuil_d9(y_true, score, rappel_cible=1.01) == 0.0
 
 
 class TestAssignerPriorites:
@@ -139,6 +168,16 @@ class TestAssignerPriorites:
 
         assert out.loc[0, "action_recommandee"] == recommander_action("Haute")
 
+    def test_score_egal_au_seuil_est_signale(self):
+        # D9 : un compte est signalé dès que son score atteint le seuil (>=), pas seulement au-dessus
+        resultats = pd.DataFrame({
+            "client_id": ["A", "B"], "score_churn": [0.5, 0.49], "perte_attendue_eur": [100, 100],
+        })
+
+        out = assigner_priorites(resultats, seuil_d9=0.5, capacite_haute=10).set_index("client_id")
+
+        assert out.loc["A", "signale_D9"] and not out.loc["B", "signale_D9"]
+
 
 class TestFiletD14:
     """Filet de sécurité D14 (2026-10-03) : un compte sous le seuil dont la perte attendue dépasse
@@ -173,6 +212,18 @@ class TestFiletD14:
         assert seuil_filet_d14(assigner_priorites(resultats, seuil_d9=0.5, capacite_haute=2)) == 300
         assert seuil_filet_d14(assigner_priorites(resultats, seuil_d9=0.5, capacite_haute=1)) == 500
 
+    def test_perte_egale_au_dernier_compte_haute_ne_passe_pas_le_filet(self):
+        # Le filet demande de *dépasser* la perte du dernier compte Haute : l'égalité ne suffit pas
+        resultats = pd.DataFrame({
+            "client_id": ["A", "B", "C"],
+            "score_churn": [0.9, 0.8, 0.2],          # C sous le seuil D9 de 0,5
+            "perte_attendue_eur": [500, 300, 300],    # C égale le dernier compte Haute (B)
+        })
+
+        out = assigner_priorites(resultats, seuil_d9=0.5, capacite_haute=2).set_index("client_id")
+
+        assert out.loc["C", "priorite"] == "Basse" and not out.loc["C", "filet_D14"]
+
 
 class TestRecommanderAction:
     @pytest.mark.parametrize("priorite", ["Haute", "Moyenne", "Basse"])
@@ -183,6 +234,11 @@ class TestRecommanderAction:
     def test_priorite_inconnue_leve_une_erreur(self):
         with pytest.raises(KeyError):
             recommander_action("Critique")
+
+    @pytest.mark.parametrize("priorite, geste", [("Haute", "Appel"), ("Moyenne", "Email"), ("Basse", "Surveillance")])
+    def test_action_correspond_au_niveau(self, priorite, geste):
+        # Haute = appel du CSM, Moyenne = email ciblé, Basse = surveillance (D10, D14)
+        assert recommander_action(priorite).startswith(geste)
 
 
 class TestConformiteD3:
@@ -202,3 +258,50 @@ class TestConformiteD3:
     )
     def test_formulation_automatique_est_rejetee(self, action_a_risque):
         assert not action_est_conforme_d3(action_a_risque)
+
+    @pytest.mark.parametrize(
+        "action_a_risque",
+        [
+            "Remise automatiquement exécutée sur le compte",
+            "Geste commercial accordé sans validation",
+            "Résiliation appliquée à l'échéance",
+            "Downgrade appliqué au plan Starter",
+            "Relance envoyée sans intervention humaine",
+        ],
+    )
+    def test_chaque_formulation_interdite_est_rejetee_seule(self, action_a_risque):
+        # Une formulation par cas : retirer un seul mot de la liste interdite fait échouer un cas
+        assert not action_est_conforme_d3(action_a_risque)
+
+
+class TestDefautsConnus:
+    """Défauts connus de `src/scoring.py`, relevés par la revue critique et listés dans le plan de la
+    v2.4 (journal 2.34). Chaque test décrit le comportement attendu ; il est marqué `xfail` strict
+    tant que le défaut n'est pas corrigé, et fera échouer la suite le jour où il le sera : il faudra
+    alors retirer la marque."""
+
+    @pytest.mark.xfail(strict=True, reason="Plan v2.4, candidat 1 : score arrondi à 3 décimales avant la comparaison au seuil D9")
+    def test_score_brut_au_dessus_du_seuil_reste_signale(self):
+        # Compte CLI-004047 du cycle de test : probabilité 0,28339, au-dessus du seuil D9 (0,2832),
+        # mais arrondie à 0,283 par scorer_batch, donc non signalée
+        resultats = scorer_batch(_X(1), pd.Series(["A"]), FakeModelChurn([0.28339]), FakeModelCLV(np.log1p([10000])))
+
+        out = assigner_priorites(resultats, seuil_d9=0.2832, capacite_haute=150)
+
+        assert out.loc[0, "signale_D9"]
+
+    @pytest.mark.xfail(strict=True, reason="Plan v2.4, candidat 9 : un client_id en double donne plus de Haute que la capacité")
+    def test_client_id_en_double_ne_depasse_pas_la_capacite(self):
+        resultats = pd.DataFrame({
+            "client_id": ["A", "A", "B"],
+            "score_churn": [0.9, 0.8, 0.7],
+            "perte_attendue_eur": [500, 100, 300],
+        })
+
+        out = assigner_priorites(resultats, seuil_d9=0.5, capacite_haute=1)
+
+        assert (out["priorite"] == "Haute").sum() <= 1
+
+    @pytest.mark.xfail(strict=True, reason="Plan v2.4, candidat 9 : le filtre de mots D3 laisse passer les paraphrases")
+    def test_paraphrase_d_une_action_automatique_est_rejetee(self):
+        assert not action_est_conforme_d3("Compte résilié d'office à l'échéance")
