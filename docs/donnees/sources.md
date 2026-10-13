@@ -1,8 +1,8 @@
 ---
 type: référence
 statut: à jour
-mise_a_jour: 2026-09-29
-sources: bronze_manifest.json, gold_v2_manifest.json, fichiers *.csv.dvc, notebook §3
+mise_a_jour: 2026-10-13
+sources: bronze_manifest.json, gold_v2_manifest.json, fichiers *.csv.dvc, notebook §3 ; comparaison des fichiers bruts (2026-10-13)
 ---
 
 [← Documentation](../index.md)
@@ -14,7 +14,7 @@ sources: bronze_manifest.json, gold_v2_manifest.json, fichiers *.csv.dvc, notebo
 | Fichier | Contenu | Lignes brutes | Usage |
 |---|---|---|---|
 | `churn_saas_complet.csv` | Comptes clients : usage, facturation, support, contrat, deux cibles (29 colonnes) | 5 035 (5 000 après suppression de 35 doublons) | Entraînement et évaluation |
-| `churn_saas_echantillon.csv` | 50 comptes, même format | 50 | Simulation d'un export brut à scorer (notebook §10.3) |
+| `churn_saas_echantillon.csv` | 50 comptes, même format, déjà présents dans le jeu complet | 50 | Simulation d'un export brut à scorer (notebook §10.3) |
 | `catalogue_plans.csv` | 4 plans tarifaires (prix par siège, SLA, quota…) | 4 | Jointure sur `plan` |
 
 Les données sont **réalistes et volontairement imparfaites** (énoncé, §2) : valeurs manquantes,
@@ -22,6 +22,14 @@ nombres stockés en texte (%, €, virgules décimales), casse hétérogène, da
 doublons, variables leurres et une variable de fuite. Le traitement de chaque défaut est décrit
 dans [Préparation des données](preparation.md) ; la signification de chaque colonne dans le
 [dictionnaire](dictionnaire.md).
+
+> [!NOTE]
+> **Le fichier échantillon n'est pas une donnée nouvelle.** Ses 50 lignes sont identiques à
+> 50 lignes de `churn_saas_complet.csv` (vérifié le 2026-10-13) : 36 de ces comptes sont dans
+> l'entraînement du Gold v2, 14 dans le test. Ses scores (notebook §10.3) ne sont donc pas hors
+> échantillon : il sert à vérifier que la chaîne de scoring d'un export brut redonne les résultats
+> de l'entraînement, pas à mesurer la performance. Il contient aussi les deux cibles (14 départs
+> sur 50) et la variable de fuite `sante_compte_fin_periode`.
 
 ## Identité exacte des fichiers
 
