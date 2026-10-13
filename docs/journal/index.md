@@ -24,6 +24,7 @@ Sommaire :
 - [0. État de départ (constaté avant toute modification)](00_etat_de_depart.md)
 - [1. À quoi sert chaque outil (à savoir expliquer à l'oral)](01_role_des_outils.md)
 - [2. Actions réalisées, pas à pas](actions/index.md)
+  - [2.34 Plan de la v2.4 (proposé le 2026-10-13)](actions/2.34_plan_v2.4.md)
 - [3. Ce qu'il te reste à faire (je ne peux pas le faire à ta place : ça demande tes comptes)](03_reste_a_faire.md)
 - [4. Livrable final : où on en est](04_livrable_final.md)
 - [5. Points d'attention et questions probables du jury](05_questions_jury.md)
