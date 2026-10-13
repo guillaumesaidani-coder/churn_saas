@@ -1,0 +1,137 @@
+{
+  "date": "2026-10-13",
+  "comptes_entrainement": 4000,
+  "test_lu": false,
+  "candidat_15_clv": {
+    "comparaison": [
+      {
+        "modele": "Baseline (médiane)",
+        "r2_log": -0.0003,
+        "r2_log_std": 0.0004,
+        "r2_log_apprentissage": -0.0001,
+        "mae_log": 1.6404,
+        "taille_mo": null
+      },
+      {
+        "modele": "Ridge",
+        "r2_log": 0.8058,
+        "r2_log_std": 0.0144,
+        "r2_log_apprentissage": 0.8099,
+        "mae_log": 0.7079,
+        "taille_mo": 0.0057
+      },
+      {
+        "modele": "Ridge sur logarithmes",
+        "r2_log": 0.9029,
+        "r2_log_std": 0.0074,
+        "r2_log_apprentissage": 0.9051,
+        "mae_log": 0.4971,
+        "taille_mo": 0.0066
+      },
+      {
+        "modele": "Forêt aléatoire",
+        "r2_log": 0.8869,
+        "r2_log_std": 0.0084,
+        "r2_log_apprentissage": 0.9785,
+        "mae_log": 0.5361,
+        "taille_mo": 62.5201
+      },
+      {
+        "modele": "Gradient boosting (servi)",
+        "r2_log": 0.8834,
+        "r2_log_std": 0.008,
+        "r2_log_apprentissage": 0.9749,
+        "mae_log": 0.545,
+        "taille_mo": 1.4672
+      },
+      {
+        "modele": "Gradient boosting réglé",
+        "r2_log": 0.8912,
+        "r2_log_std": 0.0071,
+        "r2_log_apprentissage": 0.9016,
+        "mae_log": 0.5275,
+        "taille_mo": 0.543
+      }
+    ],
+    "hors_pli_en_euros": [
+      {
+        "modele": "Ridge sur logarithmes",
+        "r2_eur": 0.7452,
+        "mae_eur": 31413.8198,
+        "erreur_relative_mediane": 0.4018,
+        "spearman": 0.9497
+      },
+      {
+        "modele": "Forêt aléatoire",
+        "r2_eur": 0.647,
+        "mae_eur": 35942.3488,
+        "erreur_relative_mediane": 0.4343,
+        "spearman": 0.9401
+      },
+      {
+        "modele": "Gradient boosting (servi)",
+        "r2_eur": 0.663,
+        "mae_eur": 36282.5864,
+        "erreur_relative_mediane": 0.4423,
+        "spearman": 0.9384
+      },
+      {
+        "modele": "Gradient boosting réglé",
+        "r2_eur": 0.6385,
+        "mae_eur": 35394.4455,
+        "erreur_relative_mediane": 0.4245,
+        "spearman": 0.9424
+      }
+    ],
+    "meilleur_r2": "Ridge sur logarithmes",
+    "a_egalite": [
+      "Ridge sur logarithmes"
+    ],
+    "retenu_par_la_regle_du_9_7": "Ridge sur logarithmes",
+    "ridge_log_alpha": 0.01,
+    "ridge_log_au_bord": [],
+    "boosting_regle": {
+      "l2_regularization": 1.0,
+      "learning_rate": 0.01,
+      "max_leaf_nodes": 4,
+      "min_samples_leaf": 20
+    },
+    "boosting_regle_au_bord": [
+      "learning_rate",
+      "max_leaf_nodes",
+      "l2_regularization"
+    ],
+    "boosting_regle_arbres": 859
+  },
+  "candidat_16_grilles_churn": {
+    "grilles": {
+      "Forêt aléatoire": {
+        "combinaisons": 60,
+        "pr_auc": 0.7697,
+        "pr_auc_std": 0.0138,
+        "reglage": {
+          "max_depth": null,
+          "max_features": 0.5,
+          "min_samples_leaf": 10
+        },
+        "au_bord_de_la_grille": [],
+        "depasse_la_logistique": false
+      },
+      "Gradient boosting": {
+        "combinaisons": 144,
+        "pr_auc": 0.7785,
+        "pr_auc_std": 0.0158,
+        "reglage": {
+          "l2_regularization": 1.0,
+          "learning_rate": 0.2,
+          "max_leaf_nodes": 3,
+          "min_samples_leaf": 60
+        },
+        "au_bord_de_la_grille": [],
+        "depasse_la_logistique": false
+      }
+    },
+    "pr_auc_logistique_cv": 0.783
+  },
+  "duree_s": 650
+}

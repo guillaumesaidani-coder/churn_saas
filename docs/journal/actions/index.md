@@ -47,6 +47,7 @@ certification.
 - [2.33 Lot 5 : la décision comme fil conducteur, échelle de production et retour sur investissement (2026-10-03)](2.33_lot5_decision_et_roi.md)
 - [2.34 Plan de la v2.4 (proposé le 2026-10-13)](2.34_plan_v2.4.md)
 - [2.35 Paquet 2 de la v2.4 : corrections groupées et rejeu officiel (2026-10-13)](2.35_rejeu_paquet2_v2.4.md)
+- [2.36 Paquet 3 de la v2.4 : études et note de décision pour la v3 (2026-10-13)](2.36_etudes_paquet3_v2.4.md)
 
 ---
 

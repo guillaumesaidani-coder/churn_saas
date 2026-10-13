@@ -26,6 +26,7 @@ Sommaire :
 - [2. Actions réalisées, pas à pas](actions/index.md)
   - [2.34 Plan de la v2.4 (proposé le 2026-10-13)](actions/2.34_plan_v2.4.md)
   - [2.35 Paquet 2 de la v2.4 : corrections groupées et rejeu officiel (2026-10-13)](actions/2.35_rejeu_paquet2_v2.4.md)
+  - [2.36 Paquet 3 de la v2.4 : études et note de décision pour la v3 (2026-10-13)](actions/2.36_etudes_paquet3_v2.4.md)
 - [3. Ce qu'il te reste à faire (je ne peux pas le faire à ta place : ça demande tes comptes)](03_reste_a_faire.md)
 - [4. Livrable final : où on en est](04_livrable_final.md)
 - [5. Points d'attention et questions probables du jury](05_questions_jury.md)
