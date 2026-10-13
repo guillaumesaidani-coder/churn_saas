@@ -15,8 +15,13 @@
 # Sources :
 #   enonce  : Examen_cas d'usage candidat/Enonce cas usage_churn_saas.pdf, §2.1 (dictionnaire)
 #   eda     : notebooks/notebook_certifiant_churn_saas.ipynb, §6.2 (AUC univariée, distributions
-#             par statut, tests des leurres)
-#   metier  : raisonnement métier du cadrage (même notebook, §2), à confirmer par l'équipe Customer Success
+#             par statut, tests des leurres), dans sa version du tag v2.3 (commit 742d2e0). Cette
+#             EDA porte sur les 5 000 comptes, test compris ; rejouée sur l'entraînement seul, elle
+#             redonne les mêmes sens (scripts/mesurer_eda_entrainement.py, docs/explicabilite/
+#             base_de_connaissance.md, Limites)
+#   metier  : raisonnement métier du cadrage (même notebook, §2), à confirmer par l'équipe Customer Success.
+#             Depuis la v2.4, les sens sourcés eda le sont aussi metier : leur justification porte
+#             déjà un argument métier, qui ne dépend pas des données
 #   feature : variable construite (src/gold.py::add_ratio_features)
 
 version: 1
@@ -57,7 +62,7 @@ variables:
     plage: [1, 36]
     sens_attendu: baisse
     justification: Les comptes récents ne sont pas encore installés dans l'outil ; l'EDA montre des comptes qui résilient plus récents.
-    sources: [enonce, eda]
+    sources: [enonce, eda, metier]
   sieges_souscrits:
     libelle: Licences souscrites
     type: numerique
@@ -84,7 +89,7 @@ variables:
     plage: [0, 100]
     sens_attendu: baisse
     justification: Licences payées mais inutilisées = valeur perçue faible ; l'EDA montre une adoption plus faible chez les comptes qui résilient.
-    sources: [enonce, eda]
+    sources: [enonce, eda, metier]
   connexions_30j:
     libelle: Connexions sur 30 jours
     type: numerique
@@ -129,7 +134,7 @@ variables:
     plage: [0, 16]
     sens_attendu: baisse
     justification: Chaque intégration augmente le coût de sortie ; l'EDA montre moins d'intégrations chez les comptes qui résilient.
-    sources: [enonce, eda]
+    sources: [enonce, eda, metier]
   derniere_connexion_jours:
     libelle: Jours depuis la dernière connexion
     type: numerique
@@ -138,7 +143,7 @@ variables:
     plage: [0, 200]
     sens_attendu: hausse
     justification: Désengagement ; l'EDA montre des connexions moins récentes chez les comptes qui résilient.
-    sources: [enonce, eda]
+    sources: [enonce, eda, metier]
   tickets_support_90j:
     libelle: Tickets support sur 90 jours
     type: numerique
@@ -147,7 +152,7 @@ variables:
     plage: [0, 17]
     sens_attendu: hausse
     justification: Difficultés rencontrées ; l'EDA montre plus de tickets chez les comptes qui résilient.
-    sources: [enonce, eda]
+    sources: [enonce, eda, metier]
   delai_reponse_support_h:
     libelle: Délai moyen de réponse du support
     type: numerique
@@ -165,7 +170,7 @@ variables:
     plage: [1, 5]
     sens_attendu: baisse
     justification: Un client satisfait reste ; l'EDA montre un CSAT plus faible chez les comptes qui résilient.
-    sources: [enonce, eda]
+    sources: [enonce, eda, metier]
   retards_paiement_12m:
     libelle: Retards de paiement sur 12 mois
     type: numerique

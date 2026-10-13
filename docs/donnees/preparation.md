@@ -74,10 +74,12 @@ montre que la garder ne dégrade rien (notebook §8.4).
 
 80 % / 20 % stratifié sur `churn`, graine 42 : 4 000 comptes d'entraînement et 1 000 de test,
 28,0 % de churn dans chacun. Le découpage est **identique à celui de la v1**, ce qui permet de
-comparer les deux versions compte par compte. **Aucun choix de variable, de modèle,
-d'hyperparamètre ni de seuil n'utilise le test** : il mesure le modèle final, puis sert à des
-analyses descriptives. Il a été lu une seconde fois, de façon assumée, pour mesurer la révision
-v2.1 (notebook §9.3, [protocole](../modeles/protocole_experimental.md)).
+comparer les deux versions compte par compte. **Aucun choix de modèle, d'hyperparamètre ni de
+seuil n'utilise le test** : il mesure le modèle final, puis sert à des analyses descriptives. Deux
+nuances : l'analyse exploratoire et le test des leurres (notebook §6) portent sur les 5 000
+comptes, test compris, et la décision de ne pas recalibrer compare les méthodes sur le test
+(détail dans le [protocole](../modeles/protocole_experimental.md)). Il a été lu une seconde fois,
+de façon assumée, pour mesurer la révision v2.1 (notebook §9.3).
 
 ## Ce qui change par rapport au Gold v1
 

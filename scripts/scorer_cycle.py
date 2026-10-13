@@ -41,7 +41,7 @@ from src.production import (  # noqa: E402
 from src.mesure_impact import (  # noqa: E402
     graine_du_cycle, resume_groupes, suivi_du_cycle, tirer_groupes_d12,
 )
-from src.scoring import seuil_filet_d14  # noqa: E402
+from src.scoring import arrondir_pour_export, seuil_filet_d14  # noqa: E402
 from src.versioning import read_manifest  # noqa: E402
 
 PSI_SEUIL_ALERTE = 0.25   # même seuil que l'alerte Prometheus (drift_alert_rules.yml)
@@ -91,7 +91,7 @@ def main() -> None:
          "variables": derive.round(4).to_dict(orient="index")},
         ensure_ascii=False, indent=2), encoding="utf-8")
 
-    resultats[COLONNES_LISTE_CSM].to_parquet(dossier_cycle / "liste_csm.parquet", index=False)
+    arrondir_pour_export(resultats)[COLONNES_LISTE_CSM].to_parquet(dossier_cycle / "liste_csm.parquet", index=False)
     dossier_scores = args.sortie / "scores"
     dossier_scores.mkdir(parents=True, exist_ok=True)
     suivi_du_cycle(resultats, args.cycle, seuil_d9).to_parquet(

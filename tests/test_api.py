@@ -7,6 +7,8 @@ des manifestes minimaux écrits dans `tmp_path`, chargés via `load_artifacts(tm
 isoler le comportement de l'API du contenu réel des modèles.
 """
 import json
+import os
+from pathlib import Path
 
 import joblib
 import numpy as np
@@ -73,6 +75,11 @@ class TestHealthAndReady:
         response = client.get("/ready")
         assert response.status_code == 200
 
+    @pytest.mark.skipif("MODEL_DIR" in os.environ, reason="MODEL_DIR défini dans l'environnement")
+    def test_dossier_des_modeles_par_defaut_est_le_v2(self):
+        # v2.4, candidat 8 : sans MODEL_DIR, l'API charge le modèle v2, comme l'image Docker
+        assert api_module.MODEL_DIR == Path("data/model_v2")
+
     def test_ready_503_quand_aucun_artefact_charge(self, tmp_path, client):
         # `client` a déjà chargé des artefacts valides (fixture `artifacts_dir`) -- on pointe
         # ici vers un répertoire distinct et vide pour vérifier le comportement à froid.
@@ -111,6 +118,18 @@ class TestScoreBatchCalcul:
         assert resultats["CLI-1"]["score_churn"] == 0.9
         assert resultats["CLI-1"]["priorite"] == "Haute"  # capacité D10=1, seul signalé
         assert resultats["CLI-2"]["priorite"] == "Basse"  # sous le seuil D9
+
+    def test_score_compare_brut_au_seuil_puis_arrondi_dans_la_reponse(self, client):
+        # v2.4, candidat 1 : 0,50049 atteint le seuil de 0,5 ; la réponse l'arrondit à 3 décimales
+        payload = {"clients": [{"client_id": "CLI-1", "features": {"signal": 0.50049}},
+                               {"client_id": "CLI-2", "features": {"signal": 0.49951}}]}
+
+        response = client.post("/score-batch", json=payload, headers=_headers())
+
+        resultats = {r["client_id"]: r for r in response.json()["resultats"]}
+        assert resultats["CLI-1"]["score_churn"] == 0.5 and resultats["CLI-1"]["priorite"] == "Haute"
+        # 0,49951 s'affiche aussi 0,5, mais reste sous le seuil : la décision suit le score brut
+        assert resultats["CLI-2"]["score_churn"] == 0.5 and resultats["CLI-2"]["priorite"] == "Basse"
 
     def test_retards_impossibles_neutralises_avant_le_modele(self, client, monkeypatch):
         """Même règle qu'à l'entraînement (src/features.py) : 5 retards pour 1 mois -> NaN."""

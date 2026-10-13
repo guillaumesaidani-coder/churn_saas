@@ -1,23 +1,36 @@
 ---
 type: explication
 statut: à jour
-mise_a_jour: 2026-10-03
-sources: notebook §1, §2.7, §8 (dont §8.5 et §8.6) et §9 (dont §9.8)
+mise_a_jour: 2026-10-13
+sources: notebook §1, §2.7, §6, §8 (dont §8.5 et §8.6) et §9 (dont §9.5 et §9.8)
 ---
 
 [← Documentation](../index.md)
 
 # Protocole expérimental
 
-Comment le modèle a été choisi, réglé et évalué, sans que le jeu de test influence aucun choix.
+Comment le modèle a été choisi, réglé et évalué, sans que le jeu de test influence les choix de
+modèle, d'hyperparamètre ni de seuil.
 
-## Règle centrale : aucun choix n'utilise le test
+## Règle centrale : aucun choix de modèle, d'hyperparamètre ni de seuil n'utilise le test
 
 Le jeu de test (20 % des comptes, 1 000) est mis de côté **dès la préparation** : **aucun choix de
-variable, de modèle, d'hyperparamètre ni de seuil n'utilise le test**. Tous sont faits en
-**validation croisée sur le seul jeu d'entraînement** (4 000 comptes). Le test mesure ensuite le
-modèle final (notebook §9.3), puis sert à des analyses descriptives (calibration, explicabilité,
-impact, équité), qui ne modifient aucun choix.
+modèle, d'hyperparamètre ni de seuil n'utilise le test**. Tous sont faits en **validation croisée
+sur le seul jeu d'entraînement** (4 000 comptes). Le test mesure ensuite le modèle final (notebook
+§9.3), puis sert à des analyses descriptives (calibration, explicabilité, impact, équité).
+
+> [!IMPORTANT]
+> **Deux nuances, assumées** (reformulées en v2.4 ; jusqu'à la v2.3, cette page disait qu'aucun
+> choix, variables comprises, n'utilisait le test).
+>
+> - L'**analyse exploratoire et le test des leurres** (notebook §6) portent sur les 5 000 comptes,
+>   test compris : la séparation n'arrive qu'au §7. Rejoués sur l'entraînement seul, ils redonnent
+>   les mêmes sens attendus et les mêmes leurres sans effet ; seul `jour_souscription` ne serait
+>   plus signalé par le test, son exclusion reposant alors sur le métier
+>   ([base de connaissance](../explicabilite/base_de_connaissance.md#limites)).
+> - La **décision de ne pas recalibrer** les probabilités (notebook §9.5) compare les méthodes sur
+>   le test. Elle est confirmée hors pli (erreur de calibration d'environ 1,3 point sur
+>   l'entraînement), et c'est le choix de ne rien changer.
 
 > [!NOTE]
 > C'est une **correction de la v1**, qui choisissait le modèle et calibrait le seuil sur le jeu de

@@ -11,6 +11,7 @@ import pytest
 
 from src.scoring import (
     action_est_conforme_d3,
+    arrondir_pour_export,
     assigner_priorites,
     calibrer_seuil_d9,
     recommander_action,
@@ -77,12 +78,14 @@ class TestScorerBatch:
 
         assert resultat["client_id"].tolist() == ["A", "B", "C"]
 
-    def test_score_garde_trois_decimales(self):
-        # Le seuil D9 a 4 décimales (0,2832) : une précision de 2 décimales sur le score fausserait
-        # le signalement bien plus que l'arrondi actuel (défaut connu, voir TestDefautsConnus)
-        resultat = scorer_batch(_X(1), pd.Series(["A"]), FakeModelChurn([0.1234]), FakeModelCLV(np.log1p([100])))
+    def test_score_reste_brut_jusqu_a_l_export(self):
+        # Le score comparé au seuil D9 (4 décimales, 0,2832) est le score brut ; l'export l'arrondit
+        # à 3 décimales (v2.4, candidat 1 : en v2.3, l'arrondi précédait la comparaison)
+        resultat = scorer_batch(_X(1), pd.Series(["A"]), FakeModelChurn([0.12345]), FakeModelCLV(np.log1p([100])))
 
-        assert resultat.loc[0, "score_churn"] == pytest.approx(0.123, abs=5e-4)
+        assert resultat.loc[0, "score_churn"] == 0.12345
+        assert arrondir_pour_export(resultat).loc[0, "score_churn"] == 0.123
+        assert resultat.loc[0, "score_churn"] == 0.12345   # l'export ne modifie pas les résultats
 
     def test_clv_et_perte_arrondies_a_l_euro(self):
         resultat = scorer_batch(_X(1), pd.Series(["A"]), FakeModelChurn([0.5]), FakeModelCLV(np.log1p([1234.6])))
@@ -274,23 +277,27 @@ class TestConformiteD3:
         assert not action_est_conforme_d3(action_a_risque)
 
 
-class TestDefautsConnus:
-    """Défauts connus de `src/scoring.py`, relevés par la revue critique et listés dans le plan de la
-    v2.4 (journal 2.34). Chaque test décrit le comportement attendu ; il est marqué `xfail` strict
-    tant que le défaut n'est pas corrigé, et fera échouer la suite le jour où il le sera : il faudra
-    alors retirer la marque."""
+class TestDefautsCorrigesV24:
+    """Défauts de la v2.3 corrigés au paquet 2 de la v2.4 (journal 2.34, candidats 1 et 9). Ces
+    tests étaient en échec attendu (`xfail` strict) jusqu'à la correction."""
 
-    @pytest.mark.xfail(strict=True, reason="Plan v2.4, candidat 1 : score arrondi à 3 décimales avant la comparaison au seuil D9")
     def test_score_brut_au_dessus_du_seuil_reste_signale(self):
-        # Compte CLI-004047 du cycle de test : probabilité 0,28339, au-dessus du seuil D9 (0,2832),
-        # mais arrondie à 0,283 par scorer_batch, donc non signalée
+        # Compte CLI-004047 du cycle de test : probabilité 0,28339, au-dessus du seuil D9 (0,2832) ;
+        # en v2.3, scorer_batch l'arrondissait à 0,283 avant la comparaison : il n'était pas signalé
         resultats = scorer_batch(_X(1), pd.Series(["A"]), FakeModelChurn([0.28339]), FakeModelCLV(np.log1p([10000])))
 
         out = assigner_priorites(resultats, seuil_d9=0.2832, capacite_haute=150)
 
         assert out.loc[0, "signale_D9"]
 
-    @pytest.mark.xfail(strict=True, reason="Plan v2.4, candidat 9 : un client_id en double donne plus de Haute que la capacité")
+    def test_score_brut_sous_le_seuil_reste_non_signale(self):
+        # Symétrique : 0,28316 s'arrondit à 0,2832 à 4 décimales, mais reste sous le seuil
+        resultats = scorer_batch(_X(1), pd.Series(["A"]), FakeModelChurn([0.28316]), FakeModelCLV(np.log1p([10000])))
+
+        out = assigner_priorites(resultats, seuil_d9=0.2832, capacite_haute=150)
+
+        assert not out.loc[0, "signale_D9"]
+
     def test_client_id_en_double_ne_depasse_pas_la_capacite(self):
         resultats = pd.DataFrame({
             "client_id": ["A", "A", "B"],
@@ -300,7 +307,15 @@ class TestDefautsConnus:
 
         out = assigner_priorites(resultats, seuil_d9=0.5, capacite_haute=1)
 
-        assert (out["priorite"] == "Haute").sum() <= 1
+        assert (out["priorite"] == "Haute").sum() == 1
+        assert out["priorite"].tolist() == ["Haute", "Moyenne", "Moyenne"]
+
+
+class TestDefautsConnus:
+    """Défauts connus de `src/scoring.py`, relevés par la revue critique et listés dans le plan de la
+    v2.4 (journal 2.34). Chaque test décrit le comportement attendu ; il est marqué `xfail` strict
+    tant que le défaut n'est pas corrigé, et fera échouer la suite le jour où il le sera : il faudra
+    alors retirer la marque."""
 
     @pytest.mark.xfail(strict=True, reason="Plan v2.4, candidat 9 : le filtre de mots D3 laisse passer les paraphrases")
     def test_paraphrase_d_une_action_automatique_est_rejetee(self):

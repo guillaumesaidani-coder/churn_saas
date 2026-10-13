@@ -259,9 +259,17 @@ def expliquer_compte(x: pd.Series, contrib: pd.Series, reference: dict, base: di
     }
 
 
+def _texte_score(score: float, seuil_d9: float) -> str:
+    """Score à 3 décimales, ou à 4 quand l'arrondi à 3 contredirait la comparaison au seuil
+    (0,28339 s'afficherait 0,283, sous le seuil 0,2832 qu'il atteint)."""
+    if (round(score, 3) >= seuil_d9) != (score >= seuil_d9):
+        return _nombre(score, 4)
+    return _nombre(score, 3)
+
+
 def expliquer_decision(ligne: pd.Series, seuil_d9: float, capacite_haute: int, nb_signales: int) -> str:
     """Trace de la règle qui a produit la priorité d'un compte (ligne de `assigner_priorites`)."""
-    score, seuil = _nombre(ligne["score_churn"], 3), _nombre(seuil_d9, 4)
+    score, seuil = _texte_score(ligne["score_churn"], seuil_d9), _nombre(seuil_d9, 4)
     if ligne["priorite"] == "Basse":
         return f"Priorité Basse : probabilité de churn {score}, sous le seuil de signalement D9 ({seuil})."
     if ligne.get("filet_D14", False):

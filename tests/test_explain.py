@@ -179,6 +179,17 @@ class TestExplicationDeLaDecision:
         assert texte.startswith("Priorité Moyenne (filet de sécurité D14)")
         assert "sous le seuil D9" in texte and "5 000 €" in texte
 
+    def test_score_juste_au_seuil_affiche_sans_contradiction(self):
+        # v2.4, candidat 1 : 0,28339 atteint le seuil 0,2832 ; à 3 décimales il s'afficherait 0,283,
+        # sous le seuil : le texte passe alors à 4 décimales
+        resultats = pd.DataFrame({"client_id": ["A", "B"], "score_churn": [0.28339, 0.28249],
+                                  "perte_attendue_eur": [100.0, 50.0]})
+        priorites = assigner_priorites(resultats, seuil_d9=0.2832, capacite_haute=1).set_index("client_id")
+        texte_a = expliquer_decision(priorites.loc["A"], 0.2832, 1, nb_signales=1)
+        texte_b = expliquer_decision(priorites.loc["B"], 0.2832, 1, nb_signales=1)
+        assert "probabilité 0,2834 ≥ seuil D9 (0,2832)" in texte_a
+        assert "probabilité de churn 0,282, sous le seuil" in texte_b
+
     def test_expliquer_batch_un_resultat_par_compte(self, modele, reference, donnees):
         X = donnees[0].head(5)
         resultats = pd.DataFrame({"client_id": list("abcde"), "score_churn": modele.predict_proba(X)[:, 1].round(3),

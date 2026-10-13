@@ -48,7 +48,7 @@ from pydantic import BaseModel, Field
 from src.explain import (CHEMIN_BASE_DEFAUT, NOM_FICHIER_REFERENCE, charger_base_connaissance,
                          controler_exclusions, expliquer_batch)
 from src.features import CATEGORIELLES_V2, neutraliser_incoherences
-from src.scoring import assigner_priorites, scorer_batch
+from src.scoring import arrondir_pour_export, assigner_priorites, scorer_batch
 from src.validation import valider_entrees
 from src.versioning import sha256_of
 
@@ -57,7 +57,8 @@ logger = logging.getLogger("churn_saas.api")
 
 _api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
-MODEL_DIR = Path(os.getenv("MODEL_DIR", "data/model"))
+# Modèle v2 par défaut, comme l'image Docker ; `data/model` (v1, avec les leurres) est refusé par /ready.
+MODEL_DIR = Path(os.getenv("MODEL_DIR", "data/model_v2"))
 KNOWLEDGE_PATH = Path(os.getenv("KNOWLEDGE_PATH", str(CHEMIN_BASE_DEFAUT)))
 MAX_BODY_BYTES = int(os.getenv("MAX_BODY_BYTES", 256 * 1024))
 RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "60"))
@@ -324,7 +325,7 @@ def score_batch(payload: ScoreBatchRequest, explain: bool = False):
 
     _scoring_batch_size.observe(len(payload.clients))
 
-    lignes = resultats[
+    lignes = arrondir_pour_export(resultats)[
         ["client_id", "score_churn", "valeur_vie_estimee_eur", "perte_attendue_eur", "priorite", "action_recommandee"]
     ].to_dict(orient="records")
     if explain:

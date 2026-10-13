@@ -30,10 +30,16 @@ MOTS_INTERDITS = [
     "sans intervention humaine",
 ]
 
+DECIMALES_SCORE_EXPORT = 3
+
 
 def scorer_batch(X: pd.DataFrame, client_ids: pd.Series, model_churn, model_clv) -> pd.DataFrame:
     """NB06 §1. `model_churn`/`model_clv` doivent exposer `predict_proba`/`predict`.
-    `perte_attendue_eur` = score_churn x valeur_vie_estimee_eur (D14, sans facteur tau)."""
+    `perte_attendue_eur` = score_churn x valeur_vie_estimee_eur (D14, sans facteur tau).
+
+    Le score reste brut : c'est lui qui est comparé au seuil D9 (`assigner_priorites`). Il n'est
+    arrondi qu'à l'export (`arrondir_pour_export`). Jusqu'à la v2.3, il était arrondi ici à
+    3 décimales, avant la comparaison : un compte à 0,28339 passait sous le seuil 0,2832."""
     score_churn = model_churn.predict_proba(X)[:, 1]
     valeur_vie_estimee = np.expm1(model_clv.predict(X))
     valeur_vie_estimee = np.clip(valeur_vie_estimee, 0, None)
@@ -42,10 +48,16 @@ def scorer_batch(X: pd.DataFrame, client_ids: pd.Series, model_churn, model_clv)
 
     return pd.DataFrame({
         "client_id": pd.Series(client_ids).values,
-        "score_churn": np.round(score_churn, 3),
+        "score_churn": score_churn,
         "valeur_vie_estimee_eur": np.round(valeur_vie_estimee, 0),
         "perte_attendue_eur": np.round(perte_attendue, 0),
     })
+
+
+def arrondir_pour_export(resultats: pd.DataFrame) -> pd.DataFrame:
+    """Score arrondi à `DECIMALES_SCORE_EXPORT` décimales pour ce qui sort du système (export CRM,
+    liste des CSM, réponse de l'API), une fois la décision prise sur le score brut."""
+    return resultats.assign(score_churn=resultats["score_churn"].round(DECIMALES_SCORE_EXPORT))
 
 
 def calibrer_seuil_d9(y_true, score_churn, rappel_cible: float = 0.80) -> float:
@@ -69,13 +81,16 @@ def assigner_priorites(resultats: pd.DataFrame, seuil_d9: float, capacite_haute:
     Filet de sécurité D14 (adopté le 2026-10-03) : un compte sous le seuil passe en Moyenne si sa
     perte attendue dépasse celle du dernier compte Haute du lot (le 150e avec la capacité D10).
     Le seuil du filet se recalcule donc sur chaque lot scoré. `filet_d14=False` rend la règle
-    d'origine."""
+    d'origine.
+
+    Les comptes Haute sont repérés par leur ligne, pas par leur identifiant : un `client_id` en
+    double ne fait plus passer deux lignes en Haute pour une seule place (défaut de la v2.3)."""
     out = resultats.copy()
     out["signale_D9"] = out["score_churn"] >= seuil_d9
 
     signales = out[out["signale_D9"]].sort_values("perte_attendue_eur", ascending=False)
     haute = signales.head(capacite_haute)
-    client_ids_haute = set(haute["client_id"])
+    lignes_haute = set(haute.index)
     # Rang D14 parmi les signalés (1 = plus forte perte attendue), repris par l'explication de
     # la décision (`src.explain.expliquer_decision`) ; vide pour un compte non signalé.
     out["rang_perte_attendue"] = pd.Series(np.arange(1, len(signales) + 1), index=signales.index).astype("Int64")
@@ -87,7 +102,7 @@ def assigner_priorites(resultats: pd.DataFrame, seuil_d9: float, capacite_haute:
     def _priorite(row):
         if not row["signale_D9"]:
             return "Moyenne" if row["filet_D14"] else "Basse"
-        return "Haute" if row["client_id"] in client_ids_haute else "Moyenne"
+        return "Haute" if row.name in lignes_haute else "Moyenne"
 
     out["priorite"] = out.apply(_priorite, axis=1)
     out["action_recommandee"] = out["priorite"].map(recommander_action)

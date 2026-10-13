@@ -40,7 +40,7 @@ variables:
     plage: [0, 200]          # dictionnaire de l'énoncé
     sens_attendu: hausse     # une valeur plus élevée augmente le risque
     justification: Désengagement ; l'EDA montre des connexions moins récentes chez les comptes qui résilient.
-    sources: [enonce, eda]
+    sources: [enonce, eda, metier]
 exclusions:
   sante_compte_fin_periode: {categorie: fuite, raison: "Calculée en fin de période, après la décision (AUC univariée 0,999)."}
 ```
@@ -93,11 +93,11 @@ exclusions:
 > proche. Aucune variable du modèle ne change : la liste des leurres est figée dans
 > `src/features.py`.
 >
-> **Suite.** v2.4 (prochain rejeu) : source `metier` ajoutée aux 6 sens, référence datée au
-> notebook (tag `v2.3`), une phrase au §6.2 sur le périmètre de l'EDA. v3 : EDA sur
-> l'entraînement seul et test des leurres qui tienne compte de la taille d'échantillon (p-value du
-> khi-deux ou V corrigé du biais). Les sens d'origine métier restent à faire valider par l'équipe
-> Customer Success.
+> **Corrections.** v2.4, paquet 2 : source `metier` ajoutée aux 6 sens (limite 2), référence au
+> notebook datée par le tag `v2.3` (limite 3), et un paragraphe à la fin du §6.2 sur le périmètre de
+> l'EDA (limite 1, par la transparence). v3 : EDA sur l'entraînement seul et test des leurres qui
+> tienne compte de la taille d'échantillon (p-value du khi-deux ou V corrigé du biais). Les sens
+> d'origine métier restent à faire valider par l'équipe Customer Success.
 >
 > Mesure rejouable : `python scripts/mesurer_eda_entrainement.py` (hors pipeline DVC, ne modifie
 > rien).
