@@ -88,7 +88,7 @@ couverte qu'il suffit de préserver pour rembourser les coûts (notebook §12.3.
 | Périmètre | Coût | Seuil de rentabilité |
 |---|---|---|
 | Les 150 appels seuls ([H01](../cadrage/hypotheses.md), test) | 7 500 à 22 500 € | **0,07 à 0,22 %** de la valeur couverte ; un seul compte médian de la liste (26 377 €) suffit |
-| Cycle de production complet ([H07](../cadrage/hypotheses.md)) : 150 appels, 1 753 emails, construction amortie, exploitation | 18 515 à 51 045 € par cycle | **0,05 à 0,15 %** |
+| Cycle de production complet ([H07](../cadrage/hypotheses.md)) : 150 appels, 1 755 emails, construction amortie, exploitation | 18 525 à 51 075 € par cycle | **0,05 à 0,15 %** |
 
 Les ratios de retour (67 à 562 fois la mise selon H05) sont élevés parce que les CLV du jeu le sont,
 et la CLV inclut probablement du revenu déjà encaissé : seul le seuil de rentabilité est à retenir.

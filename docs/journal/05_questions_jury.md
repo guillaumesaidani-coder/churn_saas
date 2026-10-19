@@ -79,7 +79,7 @@ travail sur le retour sur investissement. Le seuil D9 cité plus haut n'a pas ch
 - **« Quel est le retour sur investissement du dispositif ? »** Un ratio de retour dépend d'un taux
   de succès des relances inconnu (H05 : 10, 20 ou 30 %), donc il est présenté comme tel, pas comme
   un chiffre acquis. On met en avant le **seuil de rentabilité** à la place : un cycle de production
-  (150 appels, 1 753 emails, construction amortie, exploitation — H07) coûte 18 515 à 51 045 € ; il
+  (150 appels, 1 755 emails, construction amortie, exploitation — H07) coûte 18 525 à 51 075 € ; il
   est remboursé dès que 0,05 à 0,15 % de la valeur couverte par les appels est préservée. Un seul
   compte parti appelé, de valeur médiane (26 k€ sur le cycle de test), paie à lui seul les 150
   appels (7 500 à 22 500 €). Les ratios de 67 à 562 fois la mise

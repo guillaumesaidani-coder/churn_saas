@@ -56,8 +56,8 @@ instantané, comptes actifs non résiliés) : détail et limites au notebook §6
 - **H05** : même avec l'hypothèse la plus prudente (10 %) et le coût de relance le plus élevé
   (150 €), le gain net estimé de la liste reste positif (§12.3).
 - **H05, H07** : on retient le **seuil de rentabilité**, pas un ratio de retour, qui dépend du taux
-  de succès inconnu. Un cycle de production (150 appels, 1 753 emails, construction et exploitation)
-  coûte **18 515 à 51 045 €** ; il est remboursé dès que **0,05 à 0,15 %** de la valeur couverte par
+  de succès inconnu. Un cycle de production (150 appels, 1 755 emails, construction et exploitation)
+  coûte **18 525 à 51 075 €** ; il est remboursé dès que **0,05 à 0,15 %** de la valeur couverte par
   les appels est préservée. Le seuil resterait sous 2 % avec une valeur en jeu dix fois plus faible
   que la CLV (notebook §12.3.1).
 - **H06** : avec une échéance annuelle, l'horizon de la cible pourrait atteindre 12 mois ; la
