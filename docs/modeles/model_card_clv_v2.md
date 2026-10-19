@@ -1,8 +1,8 @@
 ---
 type: référence
 statut: à jour (modèle en service)
-mise_a_jour: 2026-10-03
-sources: data/model_v2/metrics_clv.json, model_manifest.json ; notebook §9.7, §9.8, §12.2 et §12.3.1
+mise_a_jour: 2026-10-19
+sources: data/model_v2/metrics_clv.json, model_manifest.json ; notebook §9.7, §9.8, §12.2 et §12.3.1 ; scripts/mesurer_definition_clv.py
 ---
 
 [← Documentation](../index.md)
@@ -88,12 +88,20 @@ comptes par enjeu.
 - Un compte de très grande valeur mais de risque modéré n'entre pas dans la liste d'appels : c'est
   une conséquence du filtre [D9](../cadrage/decisions/D09.md), pas du modèle CLV ; le filet de
   sécurité de [D14](../cadrage/decisions/D14.md) lui adresse un email.
-- **Définition de la cible à confirmer.** Exprimée en mois de revenu, la CLV médiane vaut 12,3 mois
-  pour les comptes de 1 à 3 mois d'ancienneté, 16,4 de 4 à 12 mois, 21,8 de 13 à 24 mois et 29,5 de
-  25 à 36 mois (notebook §12.3.1). Elle croît avec l'ancienneté plus vite que le revenu : elle inclut
-  probablement du **revenu déjà encaissé**, alors que la décision a besoin de la valeur future
-  perdue. Question posée au propriétaire de la donnée ; d'ici là, le retour sur investissement est
-  présenté en seuil de rentabilité, robuste à une valeur dix fois plus faible.
+- **Définition de la cible à confirmer.** La décision traite la CLV comme la valeur perdue si le
+  client part, donc comme du revenu futur ; l'énoncé ne dit ni qui l'a estimée, ni sur quelle
+  période, ni si elle contient du **revenu déjà encaissé**. Exprimée en mois de revenu, la CLV
+  médiane vaut 12,3 mois pour les comptes de 1 à 3 mois d'ancienneté, 16,4 de 4 à 12 mois, 21,8 de
+  13 à 24 mois et 29,5 de 25 à 36 mois (notebook §12.3.1). Les données ne tranchent pas : une valeur
+  purement future cadre mal avec 28 % de départs par mois ([H06](../cadrage/hypotheses.md), soit
+  une durée de vie restante de l'ordre de 3,6 mois) ; une valeur qui inclurait le revenu déjà
+  encaissé cadre mal avec les 20 % de comptes dont la CLV est inférieure au revenu déjà payé estimé
+  (revenu mensuel × ancienneté ; de 0 % à 46 % selon l'ancienneté) et avec une pente de 0,72 mois
+  de CLV par mois d'ancienneté, inférieure à 1 (mesure hors notebook :
+  `scripts/mesurer_definition_clv.py`). C'est vraisemblablement une formule propre au jeu
+  synthétique, que seul le propriétaire de la donnée peut expliquer. Question posée ; d'ici là, le
+  retour sur investissement est présenté en seuil de rentabilité, robuste à une valeur dix fois
+  plus faible.
 
 ## Traçabilité
 
