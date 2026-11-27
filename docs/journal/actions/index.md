@@ -48,6 +48,7 @@ certification.
 - [2.34 Plan de la v2.4 (proposé le 2026-10-13)](2.34_plan_v2.4.md)
 - [2.35 Paquet 2 de la v2.4 : corrections groupées et rejeu officiel (2026-10-13)](2.35_rejeu_paquet2_v2.4.md)
 - [2.36 Paquet 3 de la v2.4 : études et note de décision pour la v3 (2026-10-13)](2.36_etudes_paquet3_v2.4.md)
+- [2.37 Brique CRM à trois flux et processus de mesure en quatre temps (2026-11-27)](2.37_brique_crm_et_mesure.md)
 
 ---
 
