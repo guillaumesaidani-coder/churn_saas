@@ -8,6 +8,7 @@ calcule les agrégats de mesure (rappel réel et déclencheur de ré-entraîneme
 écarts B, C et D avec leur intervalle de confiance, recette D15, écarts au protocole) et les
 ajoute à l'entrée du cycle dans le journal des scores.
 Aucune donnée par compte n'est écrite. Le fichier de suivi sera purgé au cycle suivant.
+Sans colonne `ecart_protocole`, le script le signale : la fiabilité de la mesure est alors inconnue (D12).
 
 Avec `--consolider`, affiche en plus le bilan de tous les cycles rapprochés du journal (D13).
 
@@ -54,12 +55,25 @@ def main() -> None:
         r = agregats["recette_D15"]
         print(f"Recette D15 : (b') {r['b_part_perte_captee_haute']} ({'respecté' if r['b_respecte'] else 'non respecté'}), "
               f"(c') {r['c_part_forte_perte_couverte']} ({'respecté' if r['c_respecte'] else 'non respecté'})")
-    if agregats["ecarts_protocole"]:
-        print(f"Écarts au protocole D12 : {agregats['ecarts_protocole']['total']}")
+    ecarts_protocole = agregats["ecarts_protocole"]
+    if ecarts_protocole is None:
+        print("ATTENTION : écarts au protocole D12 non renseignés (colonne ecart_protocole absente des issues) : "
+              "fiabilité de la mesure inconnue (D12, runbook étape 7)")
+    else:
+        print(f"Écarts au protocole D12 : {ecarts_protocole['total']}")
+        for nom, n in ecarts_protocole["par_groupe"].items():
+            if n:
+                comptes = agregats["groupes"][nom]["comptes"]
+                print(f"  {nom} : {n} sur {comptes} ({n / comptes:.0%})")
     if args.consolider:
         rapproches = [e["issues"] for e in lire_journal(chemin_journal) if "issues" in e]
+        bilan = consolider(rapproches)
         print("Bilan consolidé (D13) :")
-        print(json.dumps(consolider(rapproches)["ecarts"], ensure_ascii=False, indent=2))
+        print(json.dumps(bilan["ecarts"], ensure_ascii=False, indent=2))
+        if bilan["ecarts_protocole"] is None:
+            print("ATTENTION : au moins un cycle consolidé n'a pas d'écarts au protocole renseignés")
+        else:
+            print(f"Écarts au protocole D12 sur la période : {bilan['ecarts_protocole']['total']}")
 
 
 if __name__ == "__main__":
