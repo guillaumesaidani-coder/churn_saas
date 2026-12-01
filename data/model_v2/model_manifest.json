@@ -1,8 +1,8 @@
 {
   "couche": "model",
   "version": "v2.1",
-  "processed_at_utc": "2026-10-13T18:33:12.803409+00:00",
-  "commit_git": "58877ef",
+  "processed_at_utc": "2026-12-01T15:54:53.323835+00:00",
+  "commit_git": "cbb8f62",
   "gold_version": "v2.1",
   "gold_sha256": "0dcb0bbd659c6479569accc19cde05629fe20acfbfdc43e3194d3af9abd1f865",
   "modele_retenu": "Régression logistique",
