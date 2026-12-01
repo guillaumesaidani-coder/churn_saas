@@ -19,7 +19,7 @@ affirmation à son code ou à son artefact.
 
 | Vous êtes… | Lisez d'abord |
 |---|---|
-| Évaluateur ou formateur | [Besoin et solution](cadrage/besoin_et_solution.md), puis [model card churn v2](modeles/model_card_churn_v2.md) et [contrôles d'explicabilité](explicabilite/controles.md) |
+| Évaluateur | [Besoin et solution](cadrage/besoin_et_solution.md), puis [model card churn v2](modeles/model_card_churn_v2.md) et [contrôles d'explicabilité](explicabilite/controles.md) |
 | Membre de l'équipe Customer Success | [Lire l'explication d'une priorité](explicabilite/lire_une_explication.md) |
 | Personne qui reprend le projet | [Guide de démarrage](exploitation/guide_de_demarrage.md), puis [architecture](exploitation/architecture.md) et [runbook](exploitation/runbook.md) |
 | Intégrateur (CRM) | [Contrat de l'API](exploitation/api.md) |

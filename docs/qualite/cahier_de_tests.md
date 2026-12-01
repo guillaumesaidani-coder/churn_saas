@@ -3,7 +3,7 @@ type: référence
 statut: à jour
 mise_a_jour: 2026-10-13
 remplace: archives/v1/cahier_de_tests_churn_saas.md
-public: évaluateurs, formateur, contributeurs
+public: évaluateurs, contributeurs
 sources: tests/, scripts/mutations_scoring.py, notebook §15.3, .github/workflows/ci.yml
 ---
 

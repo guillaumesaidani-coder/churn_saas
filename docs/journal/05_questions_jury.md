@@ -87,7 +87,7 @@ travail sur le retour sur investissement. Le seuil D9 cité plus haut n'a pas ch
   faut retenir, pas le ratio.
 - **« Pourquoi autant d'hypothèses (H01 à H07) plutôt que des valeurs mesurées ? »** Parce qu'il n'y
   a pas de commanditaire réel pour les trancher (coût d'une relance, taux de succès, durée de
-  l'échéance confirmée par le formateur pour H06). Chaque hypothèse est étiquetée comme telle,
+  l'échéance pour H06, déduite de l'énoncé). Chaque hypothèse est étiquetée comme telle,
   testée en sensibilité quand elle pèse sur un chiffre, et remplacée par une mesure dès qu'elle
   existe (H05 par le groupe témoin D12). Voir
   [`docs/cadrage/hypotheses.md`](../cadrage/hypotheses.md) pour le détail et la robustesse de

@@ -15,7 +15,7 @@ remplace_par: guide_de_demarrage.md
 # Guide d'expérimentation — mécanismes portés depuis InduSense
 
 > **Public** : toute personne qui veut dérouler elle-même le cahier de tests
-> (`cahier_de_tests_churn_saas.md`) -- évaluateur, formateur, nouveau contributeur. Toutes les
+> (`cahier_de_tests_churn_saas.md`) -- évaluateur, nouveau contributeur. Toutes les
 > commandes ci-dessous ont réellement été exécutées pendant le développement -- rien de
 > spéculatif.
 

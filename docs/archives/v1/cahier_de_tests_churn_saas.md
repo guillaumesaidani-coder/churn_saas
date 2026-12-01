@@ -14,7 +14,7 @@ remplace_par: cahier_de_tests.md
 
 # Cahier de tests — Churn SaaS, mécanismes portés depuis InduSense
 
-> **Public** : évaluateurs, testeurs, formateur — toute personne qui doit vérifier que les
+> **Public** : évaluateurs, testeurs — toute personne qui doit vérifier que les
 > trois mécanismes portés depuis `py-init/ml` (versioning Bronze/Silver/Gold, recherche du
 > modèle optimal, déploiement + observabilité) fonctionnent réellement, pas juste lire qu'ils
 > fonctionnent. Chaque cas de test référence soit un fichier `tests/test_*.py` exécutable

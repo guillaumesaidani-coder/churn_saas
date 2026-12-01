@@ -22,7 +22,7 @@ fournir les **liens GitHub et vers le jeu de données**.
 | **Notebook unique au plan imposé** | ✅ `reports/notebooks/notebook_certifiant_churn_saas.ipynb`, exécuté par `dvc repro certification` (§2.13) |
 | Support de présentation | présent dans `Livrables/soutenance_churn_saas_C1_C9.pptx` (non vérifié ici), **à mettre à jour avec les résultats v2** |
 | Modèle v2 servi par l'API | ✅ API et Docker sur la v2 (§2.16) |
-| Explicabilité et base de connaissance (demande du formateur) | ✅ notebook, API et tests (§2.20) ; **support de soutenance à compléter** avec cette partie |
+| Explicabilité et base de connaissance | ✅ notebook, API et tests (§2.20) ; **support de soutenance à compléter** avec cette partie |
 
 ---
 
