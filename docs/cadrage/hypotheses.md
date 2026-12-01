@@ -2,7 +2,7 @@
 type: référence
 statut: à jour
 mise_a_jour: 2026-10-13
-sources: document de cadrage de l'atelier n°1 (non publié) pour H01 à H04 ; énoncé §2.1 pour H03 ; notebook §12.3 pour H05 ; énoncé du cas d'usage et réponse du formateur (2026-10-03) pour H06 ; notebook §2.6, §6.2 et §12.3.1 (H07)
+sources: document de cadrage de l'atelier n°1 (non publié) pour H01 à H04 ; énoncé §2.1 pour H03 ; notebook §12.3 pour H05 ; énoncé du cas d'usage pour H06 (choix du candidat, repère de marché Recurly consulté le 2026-11-23) ; notebook §2.6, §6.2 et §12.3.1 (H07)
 ---
 
 [← Documentation](../index.md)
@@ -21,7 +21,7 @@ comme un fait mesuré.
 | H03 | `sante_compte_fin_periode` est calculée **après** la fin de la période observée | Exclusion de la variable comme fuite de données | Aucun propriétaire de la donnée pour confirmer sa formule ni sa date de calcul. Deux appuis : l'énoncé (§2.1 : « Score santé calculé en FIN de période » ; il annonce aussi une variable « PIÈGE DE FUITE (résultat connu a posteriori) ») et la mesure (AUC univariée de 0,999, §6) |
 | H04 | Texte du registre de traitement (finalité, base légale, conservation, destinataires) | Conformité RGPD, compétence C2 | Rédigé à titre d'exercice : à faire valider par un DPO dans un contexte réel |
 | H05 | Taux de succès des relances : **10, 20 ou 30 %** | Traduction de la liste en comptes sauvés et en gain net (§12.3) | Inconnu : seule la mesure par groupe témoin ([D12](decisions/D12.md)) le remplacera par une valeur observée (effet de l'email et gain de l'appel sur l'email) |
-| H06 | Échéance contractuelle **mensuelle** : un compte scoré au cycle M arrive à échéance avant le cycle M+1 ; `churn = 1` s'il résilie à cette échéance. Horizon de la cible : **1 mois** | Durée de conservation des scores par compte ([journal des scores](../exploitation/runbook.md)) ; protocole du groupe témoin ([D12](decisions/D12.md)) ; délai avant de connaître le rappel réel d'un cycle | L'énoncé dit « chaque mois, les clients paient » (p. 1) et « résiliation à l'échéance » (p. 2) sans préciser la durée entre deux échéances : payer chaque mois n'implique pas un contrat mensuel. **Confirmée par le formateur le 2026-10-03** (voir indice ci-dessous) |
+| H06 | Échéance contractuelle **mensuelle** : un compte scoré au cycle M arrive à échéance avant le cycle M+1 ; `churn = 1` s'il résilie à cette échéance. Horizon de la cible : **1 mois**, la prochaine échéance, le même pour toute la chaîne (étiquettes de production, rapprochement, réentraînement, conservation du suivi) | Durée de conservation des scores par compte ([journal des scores](../exploitation/runbook.md)) ; protocole du groupe témoin ([D12](decisions/D12.md)) ; délai avant de connaître le rappel réel d'un cycle | L'énoncé dit « chaque mois, les clients paient » (p. 1) et « résiliation à l'échéance » (p. 2) sans préciser la durée entre deux échéances : payer chaque mois n'implique pas un contrat mensuel. Le jeu ne date pas les résiliations : l'horizon ne se vérifie pas. **Choix du candidat**, fondé sur l'énoncé (« avant la prochaine échéance contractuelle », scoring mensuel). Lus sur un mois, 28 % de départs font environ 8 fois la moyenne d'un SaaS B2B (3,5 % par mois, Recurly) : sensibilité de 1 à 12 mois (notebook §14) ; vérification au premier cycle réel par la calibration (notebook §13.7) |
 | H07 | Coûts d'un cycle de production jusqu'ici ignorés : **email ciblé 5 à 15 €** par compte de priorité Moyenne ; **aucun geste commercial** (le catalogue [D11](decisions/D11.md) n'en prévoit pas) ; **construction 15 000 €** amortie sur 12 cycles ; **exploitation et maintenance 1 000 € par cycle** | Coût complet d'un cycle et seuil de rentabilité (notebook §12.3.1) | Valeurs **validées par Guillaume Saidani le 2026-10-03** au titre de l'exercice, à confirmer par le métier. Le bénéfice des emails n'est pas compté : l'estimation est prudente |
 
 ## Fait associé
@@ -42,7 +42,7 @@ Le churn baisse régulièrement avec l'ancienneté, sans pic aux dates anniversa
 36 mois ; à 36 mois, un seul compte, non interprétable). Avec des contrats annuels, on s'attendrait à voir les résiliations se concentrer à ces
 dates. Les données vont donc plutôt dans le sens d'une échéance mensuelle, mais ce n'est pas une
 preuve : le jeu est synthétique et a pu être généré sans modéliser les contrats ; aucun test
-statistique n'a été fait. C'est la confirmation du formateur qui fonde H06.
+statistique n'a été fait. H06 reste un choix fondé sur l'énoncé, vérifié au premier cycle réel.
 
 H06 permet en retour de lire l'ancienneté d'un compte qui résilie comme sa durée de vie au départ,
 à un mois près : 7,1 mois en moyenne (médiane 6), contre 12,3 mois pour les comptes qui restent ;
@@ -61,7 +61,8 @@ instantané, comptes actifs non résiliés) : détail et limites au notebook §6
   les appels est préservée. Le seuil resterait sous 2 % avec une valeur en jeu dix fois plus faible
   que la CLV (notebook §12.3.1).
 - **H06** : avec une échéance annuelle, l'horizon de la cible pourrait atteindre 12 mois ; la
-  conservation des scores par compte et le protocole du groupe témoin seraient à revoir.
+  conservation des scores par compte et le protocole du groupe témoin seraient à revoir. Le modèle,
+  lui, ne change pas : les étiquettes sont fournies (sensibilité de 1 à 12 mois, notebook §14).
 
 Voir aussi : [décisions D1 à D16](decisions/index.md) ·
 [notebook de certification](../../reports/notebooks/notebook_certifiant_churn_saas.ipynb), §2.6, §9.5, §12.3 et §12.3.1
